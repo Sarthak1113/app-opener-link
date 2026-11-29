@@ -95,10 +95,10 @@ export default function AboutPage() {
 
           {/* Body Content */}
           <div className="prose prose-slate max-w-none space-y-10 text-slate-700 leading-relaxed">
-            {/* Why I Created AppOpen? */}
+            {/* Why I Created AppOpener? */}
             <section className="space-y-4 reveal-on-scroll">
               <h2 className="text-2xl font-bold tracking-tight text-slate-900 font-heading">
-                Why I Created AppOpen?
+                Why I Created AppOpener?
               </h2>
               <p>
                 Every time I'd want to share a YouTube video, a profile or a product link on social media we were immediately confronted with the same problem. Those apps will just trap the link in their own browser. So the viewer is then logged out and has to go through the whole process of logging in again just to like it, subscribe or make a purchase.
@@ -111,10 +111,10 @@ export default function AboutPage() {
               </p>
             </section>
 
-            {/* What AppOpen Represents? */}
+            {/* What AppOpener Represents? */}
             <section className="space-y-5 pt-4 border-t border-slate-200 reveal-on-scroll">
               <h2 className="text-2xl font-bold tracking-tight text-slate-900 font-heading">
-                What AppOpen Represents?
+                What AppOpener Represents?
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 not-prose">
@@ -203,16 +203,13 @@ export default function AboutPage() {
               </div>
             </section>
 
-            {/* Try AppOpen Now */}
+            {/* Try AppOpener Now */}
             <div className="reveal-on-scroll mt-12 rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/80 via-white to-blue-50/40 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 not-prose">
               <div className="max-w-xl">
                 <div className="flex items-center gap-2 mb-2 text-blue-700 text-xs font-bold uppercase tracking-wider">
                   <Zap className="h-4 w-4 fill-current" aria-hidden="true" />
-                  <span>Try AppOpen Now</span>
+                  <span>Try AppOpener Now</span>
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight font-heading">
-                  Try AppOpen Now
-                </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
                   Paste any supported URL and generate a clean, direct link to open your app in seconds.
                 </p>
