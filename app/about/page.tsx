@@ -18,14 +18,14 @@ import {
 const pageUrl = "https://app-opener-link.vercel.app/about";
 
 export const metadata: Metadata = {
-  title: "About AppOpen",
+  title: "About AppOpener",
   description:
     "A free smart link generator that will open URLs straight into the app.",
   alternates: {
     canonical: pageUrl,
   },
   openGraph: {
-    title: "About AppOpen",
+    title: "About AppOpener",
     description:
       "A free smart link generator that will open URLs straight into the app.",
     url: pageUrl,
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About AppOpen",
+    title: "About AppOpener",
     description:
       "A free smart link generator that will open URLs straight into the app.",
   },
@@ -43,7 +43,7 @@ export default function AboutPage() {
   const aboutPageSchema = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    name: "About AppOpen",
+    name: "About AppOpener",
     description:
       "A free smart link generator that will open URLs straight into the app.",
     url: pageUrl,
@@ -81,11 +81,11 @@ export default function AboutPage() {
           <header className="max-w-3xl mx-auto text-center mb-12 pb-8 border-b border-slate-200 reveal-on-scroll">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 mb-3">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>About AppOpen</span>
+              <span>About Us</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 font-heading leading-tight mb-4">
-              About AppOpen
+              About AppOpener
             </h1>
 
             <p className="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto">
