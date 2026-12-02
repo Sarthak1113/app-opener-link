@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const links = getAllLinks();
+    const links = await getAllLinks();
     return NextResponse.json({ success: true, links });
   } catch (error) {
     console.error("Failed to fetch links:", error);
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const result = createLink({ url });
+    const result = await createLink({ url });
     if (!result.success) {
       return NextResponse.json(
         { success: false, error: result.error },

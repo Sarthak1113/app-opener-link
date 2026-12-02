@@ -1,10 +1,11 @@
 import fs from "fs";
 import path from "path";
 import os from "os";
+import { Redis } from "@upstash/redis";
+import { customAlphabet } from "nanoid";
 import {
   buildLinkItem,
   decodeLinkSlug,
-  encodeLinkSlug,
   generateDeepLinks,
   isValidWebUrl,
   type LinkItem,
@@ -12,10 +13,28 @@ import {
 
 export type { LinkItem };
 
-// In-memory global store to survive warm serverless invocations
+const nanoid = customAlphabet("23456789abcdefghijkmnopqrstuvwxyz", 6);
+const REDIS_KEY_PREFIX = "link:";
+
+// In-memory global store & Redis client cache for warm serverless invocations
 declare global {
   // eslint-disable-next-line no-var
   var __APP_OPENER_DB__: Record<string, LinkItem> | undefined;
+  // eslint-disable-next-line no-var
+  var __APP_OPENER_REDIS__: Redis | undefined;
+}
+
+function getRedisClient(): Redis | null {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) {
+    return null;
+  }
+
+  if (!globalThis.__APP_OPENER_REDIS__) {
+    globalThis.__APP_OPENER_REDIS__ = new Redis({ url, token });
+  }
+  return globalThis.__APP_OPENER_REDIS__;
 }
 
 function getInitialSampleData(): LinkItem[] {
@@ -72,8 +91,6 @@ function getDbFilePath(): { readPaths: string[]; writePath: string } {
   const localFile = path.join(process.cwd(), "data", "links.json");
   const tmpFile = path.join(os.tmpdir(), "app_opener_links.json");
 
-  // On Vercel / AWS Lambda, process.cwd() is strictly read-only.
-  // os.tmpdir() (/tmp) is the only writable filesystem location.
   const isServerless = Boolean(
     process.env.VERCEL ||
     process.env.AWS_LAMBDA_FUNCTION_NAME ||
@@ -86,7 +103,7 @@ function getDbFilePath(): { readPaths: string[]; writePath: string } {
   };
 }
 
-function readDB(): Record<string, LinkItem> {
+function readLocalDB(): Record<string, LinkItem> {
   if (globalThis.__APP_OPENER_DB__) {
     return globalThis.__APP_OPENER_DB__;
   }
@@ -94,7 +111,6 @@ function readDB(): Record<string, LinkItem> {
   const { readPaths } = getDbFilePath();
   const merged: Record<string, LinkItem> = {};
 
-  // Read existing data from bundled file and /tmp
   for (const filePath of readPaths) {
     try {
       if (fs.existsSync(filePath)) {
@@ -109,7 +125,6 @@ function readDB(): Record<string, LinkItem> {
     }
   }
 
-  // Load sample links if nothing is stored yet
   if (Object.keys(merged).length === 0) {
     const samples = getInitialSampleData();
     for (const item of samples) {
@@ -121,11 +136,9 @@ function readDB(): Record<string, LinkItem> {
   return merged;
 }
 
-function writeDB(data: Record<string, LinkItem>) {
-  // Always update in-memory store first
+function writeLocalDB(data: Record<string, LinkItem>) {
   globalThis.__APP_OPENER_DB__ = data;
 
-  // Persist to disk with safe fallbacks (never throw uncaught exception)
   const { writePath } = getDbFilePath();
   try {
     const dir = path.dirname(writePath);
@@ -134,7 +147,6 @@ function writeDB(data: Record<string, LinkItem>) {
     }
     fs.writeFileSync(writePath, JSON.stringify(data, null, 2), "utf8");
   } catch (err) {
-    // If writing to the primary path failed (e.g. read-only filesystem), try /tmp
     const tmpFile = path.join(os.tmpdir(), "app_opener_links.json");
     if (writePath !== tmpFile) {
       try {
@@ -148,35 +160,71 @@ function writeDB(data: Record<string, LinkItem>) {
   }
 }
 
-export function getAllLinks(): LinkItem[] {
-  const db = readDB();
-  return Object.values(db).sort(
+export async function getAllLinks(): Promise<LinkItem[]> {
+  const localMap = readLocalDB();
+  const redis = getRedisClient();
+
+  if (redis) {
+    try {
+      const keys = await redis.keys(`${REDIS_KEY_PREFIX}*`);
+      if (keys.length > 0) {
+        const items = await redis.mget<LinkItem[]>(...keys);
+        const merged: Record<string, LinkItem> = { ...localMap };
+        for (const item of items) {
+          if (item && item.id) {
+            merged[item.id] = item;
+          }
+        }
+        return Object.values(merged).sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      }
+    } catch (err) {
+      console.error("Redis getAllLinks error:", err);
+    }
+  }
+
+  return Object.values(localMap).sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 }
 
-export function getLinkById(id: string): LinkItem | null {
+export async function getLinkById(id: string): Promise<LinkItem | null> {
   if (!id) return null;
 
-  // 1. Stateless base64url resolution (survives serverless restarts & deployments forever)
+  // 1. Stateless base64url compatibility for any previously encoded links
   const decodedUrl = decodeLinkSlug(id);
   if (decodedUrl) {
     return buildLinkItem(id, decodedUrl);
   }
 
-  // 2. Fallback to bundled / sample database for legacy or built-in sample slugs
-  const db = readDB();
   const slug = id.toLowerCase();
-  if (db[slug]) {
-    return db[slug];
+
+  // 2. Persistent Upstash Redis lookup
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const item = await redis.get<LinkItem>(`${REDIS_KEY_PREFIX}${slug}`);
+      if (item) {
+        return item;
+      }
+    } catch (err) {
+      console.error("Redis getLinkById error:", err);
+    }
+  }
+
+  // 3. Fallback to bundled / sample database
+  const localDb = readLocalDB();
+  if (localDb[slug]) {
+    return localDb[slug];
   }
 
   return null;
 }
 
-export function createLink(params: {
+export async function createLink(params: {
   url: string;
-}): { success: boolean; link?: LinkItem; error?: string } {
+}): Promise<{ success: boolean; link?: LinkItem; error?: string }> {
   let { url } = params;
 
   url = url.trim();
@@ -201,18 +249,47 @@ export function createLink(params: {
     return { success: false, error: "Enter a valid web URL." };
   }
 
-  const slug = encodeLinkSlug(url);
+  const redis = getRedisClient();
+  const localDb = readLocalDB();
+
+  let slug: string;
+  if (redis) {
+    do {
+      slug = nanoid();
+    } while ((await redis.exists(`${REDIS_KEY_PREFIX}${slug}`)) > 0 || Boolean(localDb[slug]));
+
+    const newLink = buildLinkItem(slug, url);
+    await redis.set(`${REDIS_KEY_PREFIX}${slug}`, newLink);
+    return { success: true, link: newLink };
+  }
+
+  // Local fallback if Redis env vars are not configured
+  do {
+    slug = nanoid();
+  } while (localDb[slug]);
+
   const newLink = buildLinkItem(slug, url);
+  localDb[slug] = newLink;
+  writeLocalDB(localDb);
 
   return { success: true, link: newLink };
 }
 
-export function deleteLink(id: string): boolean {
-  const db = readDB();
+export async function deleteLink(id: string): Promise<boolean> {
   const slug = id.toLowerCase();
-  if (!db[slug]) return false;
+  const redis = getRedisClient();
 
-  delete db[slug];
-  writeDB(db);
+  if (redis) {
+    const deleted = await redis.del(`${REDIS_KEY_PREFIX}${slug}`);
+    if (deleted > 0) {
+      return true;
+    }
+  }
+
+  const localDb = readLocalDB();
+  if (!localDb[slug]) return false;
+
+  delete localDb[slug];
+  writeLocalDB(localDb);
   return true;
 }

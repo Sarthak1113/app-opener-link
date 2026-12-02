@@ -9,7 +9,7 @@ export async function GET(
 ) {
   try {
     const { slug } = params;
-    const link = getLinkById(slug);
+    const link = await getLinkById(slug);
 
     if (!link) {
       return NextResponse.json(
@@ -34,7 +34,7 @@ export async function DELETE(
 ) {
   try {
     const { slug } = params;
-    const success = deleteLink(slug);
+    const success = await deleteLink(slug);
 
     if (!success) {
       return NextResponse.json(
