@@ -154,6 +154,83 @@ export interface DeepLinkResult {
   titleSuggestion: string;
 }
 
+export interface LinkItem {
+  id: string;
+  originalUrl: string;
+  platform: SupportedPlatform;
+  title: string;
+  createdAt: string;
+  deepLinks: {
+    iosUrl: string;
+    androidIntent: string;
+    webFallback: string;
+  };
+}
+
+/**
+ * Encode a normalized web URL into a URL-safe base64url slug (works in Node & browsers).
+ */
+export function encodeLinkSlug(url: string): string {
+  const bytes = new TextEncoder().encode(url);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/**
+ * Decode a base64url slug back into a validated HTTP/HTTPS URL, or return null if invalid.
+ */
+export function decodeLinkSlug(slug: string): string | null {
+  if (!slug || typeof slug !== "string") return null;
+  if (!/^[A-Za-z0-9_-]+={0,2}$/.test(slug)) return null;
+
+  try {
+    const base64 = slug.replace(/-/g, "+").replace(/_/g, "/");
+    const padLen = (4 - (base64.length % 4)) % 4;
+    const padded = base64 + "=".repeat(padLen);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    if (!/^https?:\/\//i.test(decoded) || !isValidWebUrl(decoded)) {
+      return null;
+    }
+    new URL(decoded);
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Construct a complete LinkItem payload from an id and validated destination URL.
+ */
+export function buildLinkItem(
+  id: string,
+  url: string,
+  createdAt: string = new Date().toISOString()
+): LinkItem {
+  const platform = detectPlatform(url);
+  const deepLinks = generateDeepLinks(url);
+
+  return {
+    id,
+    originalUrl: url,
+    platform,
+    title: deepLinks.titleSuggestion || "App Opener Link",
+    createdAt,
+    deepLinks: {
+      iosUrl: deepLinks.iosUrl,
+      androidIntent: deepLinks.androidIntent,
+      webFallback: deepLinks.webFallback,
+    },
+  };
+}
+
 /**
  * Validate that a raw string is a real, valid destination URL with a domain.
  * Rejects invalid strings without dots/domains (e.g. "DDDD", "test", "hello").

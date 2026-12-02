@@ -9,8 +9,7 @@ import {
   Zap,
   ArrowRight,
 } from "lucide-react";
-import { LinkItem } from "@/lib/db";
-import { PLATFORMS } from "@/lib/deeplink";
+import { PLATFORMS, LinkItem, decodeLinkSlug, buildLinkItem } from "@/lib/deeplink";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import QRCode from "qrcode";
 
@@ -66,8 +65,35 @@ export default function RedirectPage() {
     setIsIAB(detectedIAB);
     setIabName(browserName);
 
-    // Fetch Link Data (No analytics call!)
-    fetch(`/api/links/${slug}`)
+    const activateLink = (linkData: LinkItem) => {
+      setLink(linkData);
+
+      // Generate QR for desktop
+      QRCode.toDataURL(window.location.href, { width: 220, margin: 1 })
+        .then((url) => setQrDataUrl(url))
+        .catch(() => {});
+
+      // Auto-launch deep link on mobile
+      if (detectedOS === "android") {
+        try {
+          window.location.href = linkData.deepLinks.androidIntent;
+        } catch {}
+      } else if (detectedOS === "ios") {
+        try {
+          window.location.href = linkData.deepLinks.iosUrl;
+        } catch {}
+      }
+    };
+
+    // 1. Resolve stateless base64url links instantly on the client with zero server roundtrip
+    const decodedUrl = decodeLinkSlug(slug);
+    if (decodedUrl) {
+      activateLink(buildLinkItem(slug, decodedUrl));
+      return;
+    }
+
+    // 2. Fallback to API for legacy / built-in sample slugs
+    fetch(`/api/links/${encodeURIComponent(slug)}`)
       .then((res) => res.json())
       .then((data) => {
         if (!data.success || !data.link) {
@@ -75,24 +101,7 @@ export default function RedirectPage() {
           return;
         }
 
-        const linkData: LinkItem = data.link;
-        setLink(linkData);
-
-        // Generate QR for desktop
-        QRCode.toDataURL(window.location.href, { width: 220, margin: 1 })
-          .then((url) => setQrDataUrl(url))
-          .catch(() => {});
-
-        // Auto-launch deep link on mobile
-        if (detectedOS === "android") {
-          try {
-            window.location.href = linkData.deepLinks.androidIntent;
-          } catch {}
-        } else if (detectedOS === "ios") {
-          try {
-            window.location.href = linkData.deepLinks.iosUrl;
-          } catch {}
-        }
+        activateLink(data.link);
       })
       .catch(() => {
         setError("Unable to resolve link destination. Check your connection.");

@@ -1,23 +1,16 @@
 import fs from "fs";
 import path from "path";
 import os from "os";
-import { customAlphabet } from "nanoid";
-import { detectPlatform, generateDeepLinks, isValidWebUrl, SupportedPlatform } from "./deeplink";
+import {
+  buildLinkItem,
+  decodeLinkSlug,
+  encodeLinkSlug,
+  generateDeepLinks,
+  isValidWebUrl,
+  type LinkItem,
+} from "./deeplink";
 
-const nanoid = customAlphabet("23456789abcdefghijkmnopqrstuvwxyz", 6);
-
-export interface LinkItem {
-  id: string;
-  originalUrl: string;
-  platform: SupportedPlatform;
-  title: string;
-  createdAt: string;
-  deepLinks: {
-    iosUrl: string;
-    androidIntent: string;
-    webFallback: string;
-  };
-}
+export type { LinkItem };
 
 // In-memory global store to survive warm serverless invocations
 declare global {
@@ -164,35 +157,18 @@ export function getAllLinks(): LinkItem[] {
 
 export function getLinkById(id: string): LinkItem | null {
   if (!id) return null;
-  const db = readDB();
-  const slug = id.toLowerCase();
 
-  // 1. Check in-memory / disk database
-  if (db[slug]) {
-    return db[slug];
+  // 1. Stateless base64url resolution (survives serverless restarts & deployments forever)
+  const decodedUrl = decodeLinkSlug(id);
+  if (decodedUrl) {
+    return buildLinkItem(id, decodedUrl);
   }
 
-  // 2. Stateless base64url fallback: decode URL if slug is an encoded target
-  try {
-    const decodedUrl = Buffer.from(id, "base64url").toString("utf8");
-    if (/^https?:\/\//i.test(decodedUrl)) {
-      const platform = detectPlatform(decodedUrl);
-      const deepLinks = generateDeepLinks(decodedUrl);
-      return {
-        id,
-        originalUrl: decodedUrl,
-        platform,
-        title: deepLinks.titleSuggestion || "App Opener Link",
-        createdAt: new Date().toISOString(),
-        deepLinks: {
-          iosUrl: deepLinks.iosUrl,
-          androidIntent: deepLinks.androidIntent,
-          webFallback: deepLinks.webFallback,
-        },
-      };
-    }
-  } catch {
-    // Not a base64url encoded URL
+  // 2. Fallback to bundled / sample database for legacy or built-in sample slugs
+  const db = readDB();
+  const slug = id.toLowerCase();
+  if (db[slug]) {
+    return db[slug];
   }
 
   return null;
@@ -225,31 +201,8 @@ export function createLink(params: {
     return { success: false, error: "Enter a valid web URL." };
   }
 
-  const db = readDB();
-
-  let slug: string;
-  do {
-    slug = nanoid();
-  } while (db[slug]);
-
-  const platform = detectPlatform(url);
-  const deepLinks = generateDeepLinks(url);
-
-  const newLink: LinkItem = {
-    id: slug,
-    originalUrl: url,
-    platform,
-    title: deepLinks.titleSuggestion || "App Opener Link",
-    createdAt: new Date().toISOString(),
-    deepLinks: {
-      iosUrl: deepLinks.iosUrl,
-      androidIntent: deepLinks.androidIntent,
-      webFallback: deepLinks.webFallback,
-    },
-  };
-
-  db[slug] = newLink;
-  writeDB(db);
+  const slug = encodeLinkSlug(url);
+  const newLink = buildLinkItem(slug, url);
 
   return { success: true, link: newLink };
 }
