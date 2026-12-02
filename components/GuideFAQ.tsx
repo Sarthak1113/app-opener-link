@@ -14,12 +14,18 @@ interface GuideFAQProps {
 }
 
 export function GuideFAQ({ items }: GuideFAQProps) {
-  const [openId, setOpenId] = useState<string | null>(items[0]?.id || null);
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(items.map((item) => [item.id, true]))
+  );
+
+  const toggleItem = (id: string) => {
+    setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <div className="space-y-3 not-prose">
       {items.map((faq) => {
-        const isOpen = openId === faq.id;
+        const isOpen = Boolean(openIds[faq.id]);
         const contentId = `${faq.id}-content`;
 
         return (
@@ -30,7 +36,7 @@ export function GuideFAQ({ items }: GuideFAQProps) {
             <button
               type="button"
               id={faq.id}
-              onClick={() => setOpenId(isOpen ? null : faq.id)}
+              onClick={() => toggleItem(faq.id)}
               aria-expanded={isOpen}
               aria-controls={contentId}
               className="flex w-full items-center justify-between gap-4 p-4 sm:p-5 text-left font-semibold text-slate-900 hover:text-blue-600 transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-inset"
@@ -48,12 +54,15 @@ export function GuideFAQ({ items }: GuideFAQProps) {
               id={contentId}
               role="region"
               aria-labelledby={faq.id}
-              hidden={!isOpen}
-              className={`px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 ${
-                isOpen ? "block" : "hidden"
+              className={`grid transition-all duration-200 ease-out ${
+                isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               }`}
             >
-              {faq.answer}
+              <div className="overflow-hidden">
+                <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                  {faq.answer}
+                </div>
+              </div>
             </div>
           </div>
         );

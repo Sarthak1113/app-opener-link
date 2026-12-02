@@ -6,11 +6,11 @@ const siteUrl = "https://app-opener-link.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "AppOpener - Free Tool to Open Links in Apps",
+    default: "AppOpener – Free App Link Generator & Open in App Tool",
     template: "%s | AppOpener",
   },
   description:
-    "Generate smart universal links that bypass restrictive in-app browsers and open directly in YouTube, Instagram, Spotify, and TikTok. Free QR code generator.",
+    "Create smart app-opening links for YouTube, Instagram, Spotify and more. Open links in native apps with browser fallback. Free, no signup required.",
   keywords: [
     "app opener",
     "open in app",
@@ -41,9 +41,9 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "AppOpener - Free Tool to Open Links in Apps",
+    title: "AppOpener – Free App Link Generator & Open in App Tool",
     description:
-      "Generate smart universal links and QR codes that bypass in-app browsers and launch native mobile apps directly.",
+      "Create smart app-opening links for YouTube, Instagram, Spotify and more. Open links in native apps with browser fallback. Free, no signup required.",
     url: siteUrl,
     siteName: "AppOpener",
     locale: "en_US",
@@ -51,9 +51,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AppOpener - Free Tool to Open Links in Apps",
+    title: "AppOpener – Free App Link Generator & Open in App Tool",
     description:
-      "Generate smart universal links and QR codes that bypass in-app browsers and launch native mobile apps directly.",
+      "Create smart app-opening links for YouTube, Instagram, Spotify and more. Open links in native apps with browser fallback. Free, no signup required.",
   },
   robots: {
     index: true,
@@ -142,6 +142,62 @@ const jsonLdData = [
         acceptedAnswer: {
           "@type": "Answer",
           text: "No. You can paste any destination URL and generate instant app opener links with QR codes at any time for free.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "How do you open Instagram links in the Instagram app?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Copy your Instagram profile/Reel/post URL and paste it into AppOpener. Click 'Create Link' to generate a smart link. Share the generated link, and when someone clicks it AppOpener will attempt to open the Instagram app (if it's installed and supported).",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "How do I open a YouTube link in the YouTube app?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Copy your YouTube video / Short / channel URL and paste it into AppOpener. Generate your smart link and share it anywhere. When someone clicks the link, AppOpener will try to open the content directly in the YouTube app (depending on their device and browser).",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Does AppOpener work on iPhone?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. AppOpener detects iOS devices and redirects the link to the relevant app. If the app isn't available, it falls back to the browser.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Does AppOpener work on Android?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. AppOpener supports Android devices and uses intelligent link redirection to open URLs in the appropriate installed app. If the app is not available, the link will open in the browser.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Is AppOpener free?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes, AppOpener is a free online 'smart link' generator. You can generate app-opening links without registering for an account or installing any additional app.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Is AppOpener safe to use?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "AppOpener is set up with safe redirects which will preserve the original URL's query strings, UTM parameters and affiliate tracking IDs. Always check the destination URL before you open any shared link and only use links from sources you trust.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Does it work without having to install another app?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes, AppOpener is a web tool so you don't need to download or install AppOpener at all. Just go to the site, paste your URL and generate your smart link. The destination will open in its native app if that app is installed on your device. If it isn't then the browser will fall back to the browser version.",
         },
       },
     ],

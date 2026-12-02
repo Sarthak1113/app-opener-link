@@ -34,10 +34,59 @@ const FAQS: FAQItem[] = [
     answer:
       "No. You can paste any destination URL and generate instant app opener links with QR codes at any time.",
   },
+  {
+    id: "faq-instagram",
+    question: "How do you open Instagram links in the Instagram app?",
+    answer:
+      "Copy your Instagram profile/Reel/post URL and paste it into AppOpener. Click 'Create Link' to generate a smart link. Share the generated link, and when someone clicks it AppOpener will attempt to open the Instagram app (if it's installed and supported).",
+  },
+  {
+    id: "faq-youtube",
+    question: "How do I open a YouTube link in the YouTube app?",
+    answer:
+      "Copy your YouTube video / Short / channel URL and paste it into AppOpener. Generate your smart link and share it anywhere. When someone clicks the link, AppOpener will try to open the content directly in the YouTube app (depending on their device and browser).",
+  },
+  {
+    id: "faq-iphone",
+    question: "Does AppOpener work on iPhone?",
+    answer:
+      "Yes. AppOpener detects iOS devices and redirects the link to the relevant app. If the app isn't available, it falls back to the browser.",
+  },
+  {
+    id: "faq-android",
+    question: "Does AppOpener work on Android?",
+    answer:
+      "Yes. AppOpener supports Android devices and uses intelligent link redirection to open URLs in the appropriate installed app. If the app is not available, the link will open in the browser.",
+  },
+  {
+    id: "faq-is-free",
+    question: "Is AppOpener free?",
+    answer:
+      "Yes, AppOpener is a free online 'smart link' generator. You can generate app-opening links without registering for an account or installing any additional app.",
+  },
+  {
+    id: "faq-safe",
+    question: "Is AppOpener safe to use?",
+    answer:
+      "AppOpener is set up with safe redirects which will preserve the original URL's query strings, UTM parameters and affiliate tracking IDs. Always check the destination URL before you open any shared link and only use links from sources you trust.",
+  },
+  {
+    id: "faq-no-install",
+    question: "Does it work without having to install another app?",
+    answer:
+      "Yes, AppOpener is a web tool so you don't need to download or install AppOpener at all. Just go to the site, paste your URL and generate your smart link. The destination will open in its native app if that app is installed on your device. If it isn't then the browser will fall back to the browser version.",
+  },
 ];
 
 export function FAQ() {
-  const [openId, setOpenId] = useState<string | null>("faq-what");
+  // Keep all FAQ items expanded by default and always rendered in the DOM for accessibility and crawlability
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(FAQS.map((faq) => [faq.id, true]))
+  );
+
+  const toggleFaq = (id: string) => {
+    setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <section id="faq" aria-labelledby="faq-heading" className="py-14 border-t border-slate-200">
@@ -53,7 +102,7 @@ export function FAQ() {
 
         <div className="space-y-2.5">
           {FAQS.map((faq) => {
-            const isOpen = openId === faq.id;
+            const isOpen = Boolean(openIds[faq.id]);
             const contentId = `${faq.id}-content`;
 
             return (
@@ -64,7 +113,7 @@ export function FAQ() {
                 <button
                   type="button"
                   id={faq.id}
-                  onClick={() => setOpenId(isOpen ? null : faq.id)}
+                  onClick={() => toggleFaq(faq.id)}
                   aria-expanded={isOpen}
                   aria-controls={contentId}
                   className="w-full flex min-h-[46px] items-center justify-between p-4 text-left text-xs sm:text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors focus-visible:ring-2 focus-visible:ring-blue-600"
@@ -78,16 +127,20 @@ export function FAQ() {
                   />
                 </button>
 
-                {isOpen && (
-                  <div
-                    id={contentId}
-                    role="region"
-                    aria-labelledby={faq.id}
-                    className="px-4 pb-4 pt-1 text-xs text-slate-600 leading-relaxed border-t border-slate-100"
-                  >
-                    {faq.answer}
+                <div
+                  id={contentId}
+                  role="region"
+                  aria-labelledby={faq.id}
+                  className={`grid transition-all duration-200 ease-out ${
+                    isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="px-4 pb-4 pt-2 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+                      {faq.answer}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

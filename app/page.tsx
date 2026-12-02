@@ -20,11 +20,11 @@ export default function HomePage() {
         {/* Hero Section: Centered main tagline & requested subtitle */}
         <section className="pt-14 sm:pt-20 pb-4 px-4 sm:px-6 max-w-4xl mx-auto text-center">
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-tight">
-            One link. The right app. <span className="text-blue-600">Every time.</span>
+            Free App Opener &amp; <span className="text-blue-600">Smart Link Generator</span>
           </h1>
 
           <p className="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Smart app-opening links, branded redirects,<br className="hidden sm:inline" /> &amp; QR codes.
+            Create smart links for YouTube, Instagram, Spotify, TikTok and other platforms. Open links directly in their native apps whenever supported, with a browser fallback.
           </p>
         </section>
 

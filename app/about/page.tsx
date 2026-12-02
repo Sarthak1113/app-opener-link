@@ -107,7 +107,7 @@ export default function AboutPage() {
                 To fix this I started off with other app opener tools, but were consistently let down. Most of them were a right mess, full of irritating ads, painfully slow redirects and just generally more frustrating than they were worthwhile.
               </p>
               <p>
-                As a designer and creator I was convinced there had to be a better way a tool that genuinely respected both the person who was sharing the link and the person who was clicking it. That’s how Appopen came about: a fast, clean, simple link generator that does the job without all the fluff.
+                As a designer and creator I was convinced there had to be a better way a tool that genuinely respected both the person who was sharing the link and the person who was clicking it. That’s how Appopener came about: a fast, clean, simple link generator that does the job without all the fluff.
               </p>
             </section>
 

@@ -42,6 +42,33 @@ interface GuideItem {
 
 const GUIDES: GuideItem[] = [
   {
+    slug: "best-free-app-opener-tools-2026",
+    title: "Best Free App Opener Tools in 2026: Top Websites to Open Links Directly in Apps",
+    description:
+      "Looking for the best free app opener in 2026? Compare free app opener tools, deep link generators and smart link websites for Instagram, YouTube, Spotify and more.",
+    publishedAt: "December 2, 2026",
+    readingTime: "8 min read",
+    tags: ["2026 Comparison", "App Opener", "Deep Link Generator", "Smart Links"],
+  },
+  {
+    slug: "how-to-open-youtube-links-directly-in-app",
+    title: "How to Open YouTube Links Directly in the YouTube App (Android & iPhone)",
+    description:
+      "How to open a YouTube video, Short and channel link directly in the YouTube app rather than in Chrome or Safari. Step by step guide for both Android and iPhone.",
+    publishedAt: "December 2, 2026",
+    readingTime: "7 min read",
+    tags: ["YouTube", "Android & iPhone", "YouTube Shorts", "Deep Links"],
+  },
+  {
+    slug: "how-to-open-instagram-links-directly-in-app",
+    title: "How to Open Instagram Links Directly in the Instagram App (Android & iPhone)",
+    description:
+      "How to open an Instagram profile, Reel and post link directly in the Instagram app rather than in a browser. Step by step guide for both Android and iPhone.",
+    publishedAt: "December 2, 2026",
+    readingTime: "6 min read",
+    tags: ["Instagram", "Android & iPhone", "Deep Linking", "App Opener"],
+  },
+  {
     slug: "deep-linking-explained",
     title: "Deep Linking Explained: How to Open Website Links Directly in Mobile Apps",
     description:
